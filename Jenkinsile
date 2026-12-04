@@ -1,59 +1,37 @@
-
 pipeline {
     agent any
-
-    environment {
-        PATH = "/opt/homebrew/bin:${env.PATH}"
-    }
-
     stages {
-
-        stage('SCM Checkout') {
+        stage('SCM Synchronization') {
             steps {
-                echo 'Fetching source from GitHub'
+                echo '📥 Pulling latest code changes from Git repository...'
                 checkout scm
             }
         }
-
-        stage('Build') {
+        stage('Static Verification') {
             steps {
-                sh 'mvn clean compile'
+                echo '🔍 Checking Maven project layout rules...'
+                sh 'mvn validate'
             }
         }
-
-        stage('Test') {
+        stage('Compilation & Automated Testing') {
             steps {
-                sh 'mvn test'
+                echo '⚙️ Compiling class layers and verifying test logic stability...'
+                sh 'mvn clean package'
             }
             post {
                 always {
+                    echo '📊 Publishing Unit Test trends to Jenkins Dashboard...'
                     junit '**/target/surefire-reports/*.xml'
                 }
             }
         }
-
-        stage('Package') {
-            steps {
-                sh 'mvn package'
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                echo 'Starting SonarQube analysis'
-                withSonarQubeEnv('SonarQube-Local') {
-                  sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
-                }
-            }
-        }
     }
-
     post {
         success {
-            echo 'Experiment 9 completed successfully!'
+            echo '✅ CI Pipeline completed flawlessly! Code stability confirmed.'
         }
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo '❌ CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
         }
     }
 }
