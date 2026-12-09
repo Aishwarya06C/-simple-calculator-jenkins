@@ -1,10 +1,10 @@
 pipeline {
     agent any
 
-    environment {
-        PATH = "/opt/homebrew/bin:${env.PATH}"
-        DOCKER_REPO = 'ai5hu/lapexp8'
-    }
+   environment {
+    PATH = "/opt/homebrew/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:${env.PATH}"
+    DOCKER_REPO = 'ai5hu/lapexp8'
+}
 
     stages {
 
